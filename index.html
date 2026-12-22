@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGNALVERSE 3D — Differential Equation Communication Simulation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+  <!-- Three.js & Chart.js CDNs (Free, no API key required) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Fullscreen 3D Canvas Layer -->
+  <div id="canvas-container" aria-hidden="true"></div>
+  <div class="scanline-overlay" aria-hidden="true"></div>
+
+  <!-- Top Global Navigation Bar (hidden on Landing) -->
+  <header id="global-hud" class="global-hud hidden">
+    <div class="hud-left">
+      <button class="brand-mini" id="btn-home" title="Return to Title">
+        <span class="pulse-dot"></span>
+        <span>SIGNALVERSE <span class="accent-cyan">3D</span></span>
+      </button>
+    </div>
+    <nav class="hud-nav" aria-label="Main navigation">
+      <button class="nav-pill" data-view="dashboard">COMMAND DECK</button>
+      <button class="nav-pill" data-view="missions">MISSIONS</button>
+      <button class="nav-pill" data-view="lab">DIFF-EQ LAB</button>
+      <button class="nav-pill" data-view="learn">ARCHIVE</button>
+    </nav>
+    <div class="hud-right">
+      <div class="hud-stat">
+        <span class="stat-label">SCORE</span>
+        <span class="stat-value accent-magenta" id="hud-score">0000</span>
+      </div>
+      <div class="hud-stat">
+        <span class="stat-label">STATUS</span>
+        <span class="stat-value accent-cyan" id="hud-status">ONLINE</span>
+      </div>
+      <button class="icon-btn" id="btn-instructions-top" title="Instructions">?</button>
+    </div>
+  </header>
+
+  <!-- ================= VIEW: LANDING ================= -->
+  <section id="view-landing" class="view active">
+    <div class="landing-content">
+      <div class="badge-top">ENGINEERING MATHEMATICS // DIFFERENTIAL EQUATIONS</div>
+      <h1 class="logo-hero">
+        SIGNAL<span>VERSE</span> <em class="logo-3d">3D</em>
+      </h1>
+      <p class="subtitle-typing" id="landing-subtitle">
+        Modelling Communication Signal Behaviour Using Differential Equations
+      </p>
+      <div class="landing-actions">
+        <button class="btn-cyber btn-primary" id="btn-start-mission">
+          <span class="btn-glow"></span>
+          <span>START MISSION</span>
+        </button>
+        <button class="btn-cyber btn-secondary" id="btn-explore-math">
+          <span>EXPLORE MATHEMATICS</span>
+        </button>
+        <button class="btn-cyber btn-ghost" id="btn-open-instructions">
+          <span>INSTRUCTIONS</span>
+        </button>
+      </div>
+      <div class="landing-telemetry">
+        <div class="tele-item">
+          <span class="tele-key">MODEL</span>
+          <span class="tele-val">d²y/dt² + 2β(dy/dt) + ω²y = 0</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-key">LINK</span>
+          <span class="tele-val accent-cyan">TOWER-A ⇄ TOWER-B</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-key">ENGINE</span>
+          <span class="tele-val accent-magenta">REAL-TIME RK4 + THREE.JS</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW: DASHBOARD ================= -->
+  <section id="view-dashboard" class="view">
+    <div class="panel-container">
+      <div class="section-header">
+        <h2>COMMAND <span class="accent-cyan">DECK</span></h2>
+        <p>Select a mission, monitor communication status, and track achievements.</p>
+      </div>
+
+      <div class="dashboard-metrics">
+        <div class="holo-card metric-card">
+          <span class="metric-label">PLAYER SCORE</span>
+          <span class="metric-value accent-magenta" id="dash-score">0</span>
+        </div>
+        <div class="holo-card metric-card">
+          <span class="metric-label">MISSIONS COMPLETED</span>
+          <span class="metric-value accent-cyan" id="dash-progress">0 / 5</span>
+          <div class="progress-bar"><div class="progress-fill" id="dash-progress-bar"></div></div>
+        </div>
+        <div class="holo-card metric-card">
+          <span class="metric-label">SIGNAL STRENGTH</span>
+          <span class="metric-value accent-blue" id="dash-strength">82%</span>
+        </div>
+        <div class="holo-card metric-card">
+          <span class="metric-label">COMM STATUS</span>
+          <span class="metric-value accent-green" id="dash-status">SYNCHRONIZED</span>
+        </div>
+      </div>
+
+      <h3 class="sub-heading">MISSION SELECTOR</h3>
+      <div class="mission-grid" id="mission-grid">
+        <!-- Populated dynamically by app.js -->
+      </div>
+
+      <h3 class="sub-heading">ACHIEVEMENTS</h3>
+      <div class="achievements-grid" id="achievements-grid">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW: MISSION ARENA ================= -->
+  <section id="view-missions" class="view">
+    <div class="mission-hud-top">
+      <div class="mission-info-box holo-card">
+        <span class="mission-tag" id="arena-mission-tag">MISSION 01</span>
+        <h2 id="arena-mission-title">SIGNAL TRANSMISSION</h2>
+        <p id="arena-mission-desc">Tune amplitude and frequency to lock the signal onto the receiver tower.</p>
+      </div>
+      <div class="mission-controls-bar holo-card">
+        <button class="ctrl-btn" id="btn-sim-pause">PAUSE</button>
+        <button class="ctrl-btn" id="btn-sim-restart">RESTART</button>
+        <button class="ctrl-btn" id="btn-back-dash">DECK</button>
+      </div>
+    </div>
+
+    <!-- Bottom floating holographic control deck -->
+    <div class="mission-hud-bottom">
+      <div class="holo-card controls-panel">
+        <div class="panel-title">SIGNAL PARAMETERS</div>
+        <div id="mission-sliders">
+          <!-- Dynamically populated per mission -->
+        </div>
+        <div class="mission-equation" id="arena-equation">
+          y(t) = A sin(ωt)
+        </div>
+      </div>
+
+      <div class="holo-card telemetry-panel">
+        <div class="panel-title">REAL-TIME TELEMETRY</div>
+        <div class="meter-row">
+          <span>SIGNAL STRENGTH</span>
+          <strong class="accent-cyan" id="arena-strength">0%</strong>
+        </div>
+        <div class="progress-bar large"><div class="progress-fill" id="arena-strength-bar"></div></div>
+
+        <div class="meter-row">
+          <span>LOCK STABILITY</span>
+          <strong class="accent-magenta" id="arena-lock">0%</strong>
+        </div>
+        <div class="progress-bar large"><div class="progress-fill magenta" id="arena-lock-bar"></div></div>
+
+        <div class="status-banner" id="arena-feedback">Adjust parameters to reach target zone.</div>
+        <button class="btn-cyber btn-primary full-width hidden" id="btn-complete-mission">
+          <span>CLAIM VICTORY &amp; NEXT</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW: DIFFERENTIAL EQUATION LAB ================= -->
+  <section id="view-lab" class="view">
+    <div class="panel-container lab-layout">
+      <div class="section-header">
+        <h2>DIFFERENTIAL EQUATION <span class="accent-cyan">LABORATORY</span></h2>
+        <p>Interactive analytical &amp; numerical (RK4) modelling of communication signal equations.</p>
+      </div>
+
+      <div class="lab-model-tabs" id="lab-model-tabs">
+        <button class="model-tab active" data-model="decay">1. Exponential Decay</button>
+        <button class="model-tab" data-model="harmonic">2. Harmonic Oscillation</button>
+        <button class="model-tab" data-model="damped">3. Damped Oscillation</button>
+        <button class="model-tab" data-model="forced">4. Forced Signal Response</button>
+      </div>
+
+      <div class="lab-grid">
+        <div class="holo-card lab-controls">
+          <div class="panel-title">MODEL EQUATION</div>
+          <div class="eq-display" id="lab-equation">dS/dt = -kS</div>
+          <div class="eq-solution" id="lab-solution">S(t) = A · e^(-kt)</div>
+
+          <div class="slider-group">
+            <label>Amplitude (A) <span id="val-amp">5.0</span></label>
+            <input type="range" id="lab-amp" min="1" max="10" step="0.1" value="5" />
+          </div>
+          <div class="slider-group">
+            <label>Angular Frequency (ω) <span id="val-freq">3.0</span> rad/s</label>
+            <input type="range" id="lab-freq" min="0.5" max="10" step="0.1" value="3" />
+          </div>
+          <div class="slider-group">
+            <label>Damping Coeff. (β) <span id="val-damp">0.40</span></label>
+            <input type="range" id="lab-damp" min="0" max="5" step="0.05" value="0.4" />
+          </div>
+          <div class="slider-group">
+            <label>Attenuation Constant (k) <span id="val-att">0.35</span></label>
+            <input type="range" id="lab-att" min="0.05" max="2" step="0.05" value="0.35" />
+          </div>
+          <div class="slider-group">
+            <label>Time Window (T) <span id="val-time">10</span> s</label>
+            <input type="range" id="lab-time" min="4" max="20" step="1" value="10" />
+          </div>
+
+          <div class="lab-actions">
+            <button class="ctrl-btn" id="btn-lab-reset">RESET DEFAULTS</button>
+          </div>
+        </div>
+
+        <div class="holo-card lab-chart-card">
+          <div class="panel-title">LIVE SIGNAL RESPONSE GRAPH</div>
+          <div class="chart-wrap">
+            <canvas id="lab-chart"></canvas>
+          </div>
+          <div class="readout-grid">
+            <div class="readout-box">
+              <span>VALUE AT T</span>
+              <strong id="readout-final">0.00</strong>
+            </div>
+            <div class="readout-box">
+              <span>PEAK AMPLITUDE</span>
+              <strong id="readout-peak">0.00</strong>
+            </div>
+            <div class="readout-box">
+              <span>TIME CONSTANT / PERIOD</span>
+              <strong id="readout-metric">0.00 s</strong>
+            </div>
+            <div class="readout-box">
+              <span>SYSTEM REGIME</span>
+              <strong class="accent-cyan" id="readout-regime">STABLE</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= VIEW: EDUCATIONAL ARCHIVE ================= -->
+  <section id="view-learn" class="view">
+    <div class="panel-container">
+      <div class="section-header">
+        <h2>KNOWLEDGE <span class="accent-cyan">ARCHIVE</span></h2>
+        <p>Core concepts connecting differential equations to modern wireless communication.</p>
+      </div>
+      <div class="archive-grid">
+        <article class="holo-card archive-card">
+          <h3>01. What Are Communication Signals?</h3>
+          <p>Communication signals are time-varying physical quantities—such as electromagnetic waves, voltage levels, or optical pulses—that carry encoded information from a transmitter to a receiver across a medium.</p>
+          <div class="eq-mini">s(t) = A(t) · sin(ωt + φ)</div>
+        </article>
+        <article class="holo-card archive-card">
+          <h3>02. Why Differential Equations?</h3>
+          <p>Physical channels change continuously in time and space. Differential equations describe the <strong>rate of change</strong> of signal strength, voltage, and phase in response to resistance, inductance, capacitance, and distance.</p>
+          <div class="eq-mini">dS/dt = rate of change of signal</div>
+        </article>
+        <article class="holo-card archive-card">
+          <h3>03. Signal Attenuation</h3>
+          <p>As a wave travels through air, fiber optics, or space, energy is absorbed and scattered. This loss is proportional to the current signal strength, leading directly to the first-order exponential decay model.</p>
+          <div class="eq-mini">dS/dt = -kS  ⇒  S(t) = S₀ e⁻ᵏᵗ</div>
+        </article>
+        <article class="holo-card archive-card">
+          <h3>04. Oscillations &amp; Wave Behaviour</h3>
+          <p>Carrier waves oscillate sinusoidally to transmit data over long distances. Damped second-order equations model how real resonant circuits (RLC) lose energy and settle over time.</p>
+          <div class="eq-mini">d²y/dt² + 2β(dy/dt) + ω²y = 0</div>
+        </article>
+        <article class="holo-card archive-card">
+          <h3>05. Real-World Applications</h3>
+          <p>These exact models power 5G beamforming, Wi-Fi channel equalization, satellite uplink/downlink budgeting, fiber-optic repeater spacing, and RLC filter design inside every smartphone and radio.</p>
+          <div class="eq-mini">dS/dt + kS = I(t) (Forced Input)</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MODAL: INSTRUCTIONS ================= -->
+  <div id="modal-instructions" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card holo-card">
+      <div class="modal-header">
+        <h2>MISSION <span class="accent-cyan">BRIEFING</span></h2>
+        <button class="icon-btn" id="btn-close-instructions">✕</button>
+      </div>
+      <div class="modal-body">
+        <ul class="instruction-list">
+          <li><strong>START MISSION:</strong> Opens the Command Deck with 5 interactive 3D communication missions.</li>
+          <li><strong>TRANSMISSION &amp; INTERFERENCE:</strong> Adjust Amplitude, Frequency, and Damping sliders to lock your wave onto the target zone.</li>
+          <li><strong>ATTENUATION &amp; SATELLITE:</strong> Counteract exponential decay (<code>dS/dt = -kS</code>) and establish an Earth-to-satellite uplink.</li>
+          <li><strong>NETWORK RESTORATION:</strong> Click disconnected 3D nodes in the viewport to repair the mesh network.</li>
+          <li><strong>DIFF-EQ LAB:</strong> Experiment with real analytical and RK4 numerical solvers and live Chart.js plots.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cyber btn-primary" id="btn-got-it"><span>ACKNOWLEDGED</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Scripts -->
+  <script src="js/math-engine.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/lab.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
